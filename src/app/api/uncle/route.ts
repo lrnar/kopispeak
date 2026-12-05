@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  DEFAULT_GEMINI_MODEL,
   evaluateUncleAudioWithGemini,
+  resolveGeminiModel,
   type UncleDifficulty,
 } from "@/lib/gemini";
 import { parseAndValidateKopiString } from "@/lib/kopiGrammar";
@@ -79,7 +79,7 @@ export async function POST(request: NextRequest) {
       const primaryConflict = grammarCheck.conflicts[0] || null;
 
       return NextResponse.json({
-        model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+        model: resolveGeminiModel(),
         usedRawAudio: Boolean(audioBase64),
         itemKind: "kopi_drink",
         heardTranscript: aiEval.heardTranscript,
@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
     );
 
     return NextResponse.json({
-      model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+      model: resolveGeminiModel(),
       usedRawAudio: Boolean(audioBase64),
       itemKind: "hawker_food",
       heardTranscript: aiEval.heardTranscript,

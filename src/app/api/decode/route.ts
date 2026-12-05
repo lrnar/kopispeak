@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import {
   decodeUniversalImageWithGemini,
   decodeUniversalSingaporeOrder,
-  DEFAULT_GEMINI_MODEL,
+  resolveGeminiModel,
 } from "@/lib/gemini";
 import {
   parseAndValidateKopiString,
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         mode: "signboard",
-        model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+        model: resolveGeminiModel(),
         stallName: visionResult.stallName,
         items,
       });
@@ -68,22 +68,33 @@ export async function POST(request: NextRequest) {
 
     if (aiResult.itemKind === "kopi_drink") {
       const directCheck = parseAndValidateKopiString(trimmed);
+      const realInputConflicts = directCheck.conflicts.filter(
+        (c) => c.code !== "INAUDIBLE_OR_EMPTY"
+      );
       const validated = validateKopiSpec(aiResult.kopiSpec || FALLBACK_KOPI);
+      const lower = trimmed.toLowerCase();
+      let substitutionNote = "";
+      if (/\b(oat|soy|almond)\b/.test(lower) && validated.spec.milk === "evaporated") {
+        substitutionNote = "Kopitiams don't carry plant milk — swapped with silky Carnation evaporated milk (C).";
+      } else if (/\b(latte|flat white|cappuccino)\b/.test(lower) && validated.spec.milk === "evaporated") {
+        substitutionNote = "Translated café milk espresso to Nanyang sock-brewed Kopi C (evaporated milk).";
+      }
       return NextResponse.json({
         mode: "text",
-        model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+        model: resolveGeminiModel(),
         itemKind: "kopi_drink",
         correctedFrom: aiResult.correctedFrom || "",
         matchedDishTitle: aiResult.matchedDishTitle,
+        substitutionNote,
         validated,
-        inputConflicts: directCheck.conflicts,
+        inputConflicts: realInputConflicts,
       });
     }
 
     // Universal Singaporean Food / Specialty Item
     return NextResponse.json({
       mode: "text",
-      model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+      model: resolveGeminiModel(),
       itemKind: "hawker_food",
       correctedFrom: aiResult.correctedFrom || "",
       matchedDishTitle: aiResult.matchedDishTitle,

@@ -16,6 +16,7 @@ export interface KopiOrderSpec {
 
 export interface GrammarConflict {
   code:
+    | "INAUDIBLE_OR_EMPTY"
     | "O_AND_C_CONFLICT"
     | "O_WITH_MILK_CONFLICT"
     | "CONDENSED_MILK_KOSONG_TRAP"
@@ -364,9 +365,43 @@ export function validateKopiSpec(spec: KopiOrderSpec): ValidatedKopiOrder {
 export function parseAndValidateKopiString(rawInput: string): ValidatedKopiOrder {
   const normalized = rawInput
     .toLowerCase()
+    .replace(/\[[^\]]*\]|\([^)]*\)/g, " ")
     .replace(/[-_,./!?]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+
+  const hasRecognizableKopiWord =
+    /\b(kopi|coffee|teh|tea|yuan\s*yang|cham|milo|peng|bing|kosong|siew\s*dai|siu\s*dai|gah\s*dai|gao|po|di\s*lo|pua\s*sio|dabao|tabao|tapau)\b/.test(
+      normalized
+    );
+
+  if (!normalized || /^(inaudible|silence|noise|uh+|um+|ah+|eh+)$/.test(normalized) || !hasRecognizableKopiWord) {
+    const fallbackSpec: KopiOrderSpec = {
+      base: "kopi",
+      milk: "condensed",
+      sweetness: "normal",
+      strength: "normal",
+      temperature: "hot",
+      serving: "here",
+    };
+    const { canonicalOrder, phoneticGuide, etymology } = buildCanonicalOrder(fallbackSpec);
+    return {
+      isValid: false,
+      canonicalOrder,
+      phoneticGuide,
+      spec: fallbackSpec,
+      conflicts: [
+        {
+          code: "INAUDIBLE_OR_EMPTY",
+          label: "Unclear / Silence",
+          message: "No clear kopitiam drink order was heard.",
+          uncleQuip: "Eh, Uncle cannot hear you lah! Speak louder and say your drink clearly!",
+        },
+      ],
+      etymology,
+      cupLayers: computeCupLayers(fallbackSpec),
+    };
+  }
 
   // Detect base drink
   let base: DrinkBase = "kopi";

@@ -95,4 +95,10 @@ describe("kopiGrammar deterministic validator", () => {
     expect(layers.hasIce).toBe(false);
     expect(layers.sweetnessDots).toBe(0);
   });
+
+  it("rejects empty, silence, or [inaudible] transcripts instead of accepting them as valid Kopi", () => {
+    expect(parseAndValidateKopiString("").isValid).toBe(false);
+    expect(parseAndValidateKopiString("[inaudible]").isValid).toBe(false);
+    expect(parseAndValidateKopiString("uh... um...").conflicts[0]?.code).toBe("INAUDIBLE_OR_EMPTY");
+  });
 });

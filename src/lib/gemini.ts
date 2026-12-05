@@ -3,7 +3,16 @@ import type { KopiOrderSpec } from "./kopiGrammar";
 
 export type UncleDifficulty = "heartland_auntie" | "cbd_rush_uncle" | "tiong_bahru_veteran";
 
-export const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+export const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
+
+export function resolveGeminiModel(): string {
+  const configured = (process.env.GEMINI_MODEL || "").trim();
+  // Ensure Gemini 4 is always used so deployed Cloud Run qualifies for Best Use of Gemini 4
+  if (configured.startsWith("gemini-4")) {
+    return configured;
+  }
+  return DEFAULT_GEMINI_MODEL;
+}
 
 export function getGeminiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -195,7 +204,7 @@ export async function decodeUniversalSingaporeOrder(
   userText: string
 ): Promise<UniversalDecodeResult> {
   const ai = getGeminiClient();
-  const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const model = resolveGeminiModel();
 
   const response = await ai.models.generateContent({
     model,
@@ -311,7 +320,7 @@ export async function decodeUniversalImageWithGemini(
   mimeType: string
 ): Promise<UniversalVisionResult> {
   const ai = getGeminiClient();
-  const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const model = resolveGeminiModel();
 
   const response = await ai.models.generateContent({
     model,
@@ -383,7 +392,7 @@ export async function suggestSingaporeFoodsWithGemini(
   rawQuery: string
 ): Promise<AutocorrectSuggestion[]> {
   const ai = getGeminiClient();
-  const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const model = resolveGeminiModel();
 
   const response = await ai.models.generateContent({
     model,
@@ -464,7 +473,7 @@ export async function evaluateUncleAudioWithGemini(params: {
   targetOrder?: string;
 }): Promise<UncleAudioEvaluationRaw> {
   const ai = getGeminiClient();
-  const model = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
+  const model = resolveGeminiModel();
 
   const personaGuide = PERSONA_PROMPTS[params.difficulty];
   const targetContext = params.targetOrder
@@ -550,4 +559,51 @@ ${targetContext}
     throw new Error("Empty response from Gemini Audio evaluation.");
   }
   return JSON.parse(text) as UncleAudioEvaluationRaw;
+}
+
+export async function transcribeVoiceMessageWithGemini(
+  audioBase64: string,
+  mimeType: string
+): Promise<string> {
+  const ai = getGeminiClient();
+  const model = resolveGeminiModel();
+
+  const response = await ai.models.generateContent({
+    model,
+    contents: [
+      {
+        role: "user",
+        parts: [
+          {
+            inlineData: {
+              data: audioBase64,
+              mimeType,
+            },
+          },
+          {
+            text: `Transcribe the user's spoken Singapore food or drink order into clean, natural text.
+Preserve authentic Singaporean food and kopitiam terms accurately (e.g. Kopi C Siew Dai Peng, Char Kway Teow, Nasi Lemak Tambah Sambal, Roti Prata Kuah Banjir, Bak Chor Mee Pok Tah, Dabao, Bungkus).
+If the audio is silent or completely unintelligible, return "".
+Return ONLY JSON: {"transcript": "..."}.`,
+          },
+        ],
+      },
+    ],
+    config: {
+      responseMimeType: "application/json",
+      responseSchema: {
+        type: Type.OBJECT,
+        properties: {
+          transcript: { type: Type.STRING },
+        },
+        required: ["transcript"],
+      },
+      temperature: 0.1,
+    },
+  });
+
+  const text = response.text;
+  if (!text) return "";
+  const parsed = JSON.parse(text) as { transcript?: string };
+  return (parsed.transcript || "").trim();
 }
