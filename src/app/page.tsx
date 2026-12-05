@@ -7,6 +7,7 @@ import {
   ArrowUp,
   Camera,
   CheckCircle2,
+  Image as ImageIcon,
   Loader2,
   Mic,
   Sparkles,
@@ -361,6 +362,7 @@ export default function HomePage() {
     stallName: string;
     items: SignboardItem[];
   } | null>(null);
+  const [signboardPreviewUrl, setSignboardPreviewUrl] = useState<string | null>(null);
   const [uncleFeedback, setUncleFeedback] = useState<UncleFeedback | null>(null);
 
   // Dictation into text bar + Raw Gemini Audio recording for Uncle
@@ -494,34 +496,21 @@ export default function HomePage() {
     }
   }
 
-  async function handleSignboardUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  async function decodeSignboardImage(base64: string, mimeType: string, previewUrl: string) {
     setLoading(true);
-    setLoadingLabel("Identifying dish or signboard...");
+    setLoadingLabel("Scanning kopitiam signboard...");
     setError(null);
     setUncleFeedback(null);
     setAutocorrectBanner(null);
+    setSignboardPreviewUrl(previewUrl);
 
     try {
-      const base64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => {
-          const s = String(reader.result || "");
-          const idx = s.indexOf(",");
-          resolve(idx >= 0 ? s.slice(idx + 1) : s);
-        };
-        reader.onerror = () => reject(new Error("Could not read image."));
-        reader.readAsDataURL(file);
-      });
-
       const res = await fetch("/api/decode", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           imageBase64: base64,
-          imageMimeType: file.type || "image/jpeg",
+          imageMimeType: mimeType,
         }),
       });
       const data = await res.json();
@@ -549,6 +538,51 @@ export default function HomePage() {
       setLoading(false);
       setLoadingLabel("");
       if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
+
+  async function handleSignboardUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Could not read image."));
+        reader.readAsDataURL(file);
+      });
+      const idx = dataUrl.indexOf(",");
+      const base64 = idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
+      await decodeSignboardImage(base64, file.type || "image/jpeg", dataUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Photo scan failed.");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+    }
+  }
+
+  async function handleTrySampleBoard() {
+    setLoading(true);
+    setLoadingLabel("Loading Nanyang Kopi signboard...");
+    setError(null);
+    try {
+      const sampleUrl = "/sample-signboard.jpg";
+      const response = await fetch(sampleUrl);
+      if (!response.ok) throw new Error("Could not load sample signboard.");
+      const blob = await response.blob();
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Could not process sample signboard."));
+        reader.readAsDataURL(blob);
+      });
+      const idx = dataUrl.indexOf(",");
+      const base64 = idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
+      await decodeSignboardImage(base64, blob.type || "image/jpeg", sampleUrl);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load sample signboard.");
+      setLoading(false);
+      setLoadingLabel("");
     }
   }
 
@@ -804,10 +838,67 @@ export default function HomePage() {
               transition={APPLE_ENTER}
               className="mx-auto flex max-w-4xl flex-col items-center text-center"
             >
+              <div className="liquid-pill mb-5 inline-flex items-center gap-2.5 rounded-full px-4 py-1.5 text-[11px] font-bold tracking-[0.14em] text-white/90 uppercase">
+                <span className="h-2 w-2 rounded-full bg-[#00C875]" />
+                <span>南洋咖啡店 · Nanyang Kopitiam</span>
+                <span className="h-2 w-2 rounded-full bg-[#FF4D3D]" />
+              </div>
+
               <h1 className="hero-luminous font-[family-name:var(--font-display)] text-6xl font-extrabold leading-[0.98] tracking-[-0.03em] sm:text-8xl lg:text-[96px]">
                 Order like a <span className="text-[#00C875]">local</span> in{" "}
                 <span className="text-[#FF4D3D]">60 seconds.</span>
               </h1>
+
+              {/* Minimalist Liquid-Glass Kopitiam Quick-Launch Strip (Signboard Vision + Iconic SG Kopi Classics) */}
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
+                <button
+                  type="button"
+                  disabled={loading || isRecording}
+                  onClick={handleTrySampleBoard}
+                  className="pressable liquid-pill inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-[#00C875] hover:text-white disabled:opacity-60"
+                >
+                  <ImageIcon className="h-3.5 w-3.5" />
+                  <span>Try Sample Signboard</span>
+                </button>
+                {(
+                  [
+                    {
+                      label: "Kopi O",
+                      spec: { base: "kopi", milk: "none", sweetness: "normal", strength: "normal", temperature: "hot", serving: "here" },
+                    },
+                    {
+                      label: "Kopi C Siew Dai",
+                      spec: { base: "kopi", milk: "evaporated", sweetness: "siew_dai", strength: "normal", temperature: "hot", serving: "here" },
+                    },
+                    {
+                      label: "Kopi Gao",
+                      spec: { base: "kopi", milk: "condensed", sweetness: "normal", strength: "gao", temperature: "hot", serving: "here" },
+                    },
+                    {
+                      label: "Kopi Peng Dabao",
+                      spec: { base: "kopi", milk: "condensed", sweetness: "normal", strength: "normal", temperature: "peng", serving: "dabao" },
+                    },
+                  ] as const
+                ).map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    disabled={loading || isRecording}
+                    onClick={() => {
+                      setItemKind("kopi_drink");
+                      setActiveKopi(validateKopiSpec({ ...preset.spec }));
+                      setInputConflicts([]);
+                      setUncleFeedback(null);
+                      setSignboardResult(null);
+                      setSignboardPreviewUrl(null);
+                      setHasResult(true);
+                    }}
+                    className="pressable rounded-full border border-white/12 bg-black/25 px-3.5 py-2 text-xs font-semibold text-white/80 backdrop-blur-md hover:border-[#00C875]/60 hover:text-white disabled:opacity-60"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
             </motion.div>
           ) : (
             <motion.div
@@ -887,27 +978,49 @@ export default function HomePage() {
                   </div>
                 ) : null}
 
-                {/* Signboard / Photo Extracted Items */}
-                {signboardResult && signboardResult.items.length > 1 && (
-                  <div className="flex flex-wrap gap-2">
-                    {signboardResult.items.map((item, idx) => (
-                      <button
-                        key={`${item.menuName}-${idx}`}
-                        type="button"
-                        onClick={() => {
-                          if (item.itemKind === "hawker_food" && item.foodSpec) {
-                            applyFoodSpec(item.foodSpec);
-                          } else if (item.validated) {
-                            setItemKind("kopi_drink");
-                            setActiveKopi(item.validated);
-                          }
-                          setUncleFeedback(null);
-                        }}
-                        className="pressable rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-xs font-bold text-white hover:border-[#00C875]"
-                      >
-                        {item.menuName}
-                      </button>
-                    ))}
+                {/* Signboard / Photo Extracted Items + Preview */}
+                {signboardResult && (
+                  <div className="space-y-2.5">
+                    {signboardPreviewUrl && (
+                      <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-black/25 p-2.5">
+                        <img
+                          src={signboardPreviewUrl}
+                          alt={`Scanned signboard: ${signboardResult.stallName}`}
+                          className="h-14 w-20 shrink-0 rounded-xl object-cover"
+                        />
+                        <div className="min-w-0">
+                          <div className="font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-wider text-[#00C875] uppercase">
+                            Gemini Vision · Scanned Board
+                          </div>
+                          <div className="truncate text-xs font-bold text-white">
+                            {signboardResult.stallName}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    {signboardResult.items.length > 1 && (
+                      <div className="flex flex-wrap gap-2">
+                        {signboardResult.items.map((item, idx) => (
+                          <button
+                            key={`${item.menuName}-${idx}`}
+                            type="button"
+                            onClick={() => {
+                              if (item.itemKind === "hawker_food" && item.foodSpec) {
+                                applyFoodSpec(item.foodSpec);
+                              } else if (item.validated) {
+                                setItemKind("kopi_drink");
+                                setActiveKopi(item.validated);
+                              }
+                              setUncleFeedback(null);
+                            }}
+                            className="pressable rounded-full border border-white/15 bg-white/8 px-3.5 py-1.5 text-xs font-bold text-white hover:border-[#00C875]"
+                          >
+                            {item.menuName}
+                            {item.price ? ` · ${item.price}` : ""}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 

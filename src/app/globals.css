@@ -59,16 +59,20 @@ button:disabled {
     linear-gradient(135deg, #041d12 0%, #09120e 48%, #220806 100%);
 }
 
-/* Crisp Architectural Dot-Matrix Overlay (transparent between dots so colors stay 100% punchy) */
+/* Subtle Peranakan Kopitiam Diamond Tile Lattice Overlay (transparent between lines so Emerald/Vermilion glow stays punchy) */
 .bg-dot-texture {
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.16) 1px, transparent 1px);
-  background-size: 26px 26px;
-  mask-image: radial-gradient(ellipse 88% 78% at 50% 48%, #000 28%, transparent 88%);
-  -webkit-mask-image: radial-gradient(ellipse 88% 78% at 50% 48%, #000 28%, transparent 88%);
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(rgba(0, 230, 118, 0.22) 1.25px, transparent 1.25px);
+  background-size: 36px 36px, 36px 36px, 36px 36px;
+  background-position: 0 0, 0 0, 18px 18px;
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 48%, #000 32%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 48%, #000 32%, transparent 90%);
 }
 
 /* 1:1 Apple Crystal-Clear Liquid Glass — ultra-clear body, delicate translucent crystal border (zero harsh white outline) */

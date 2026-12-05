@@ -371,9 +371,44 @@ export function KopiCupSVG({
           )}
         </g>
 
+        {/* Classic White Porcelain Kopitiam Spoon */}
+        <g>
+          <path
+            d="M126 38 L112 72"
+            stroke="#FFFDF9"
+            strokeWidth="8.5"
+            strokeLinecap="round"
+          />
+          <path
+            d="M126 38 L112 72"
+            stroke="#2F1B10"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            fill="none"
+          />
+          <path
+            d="M124 41 L113 68"
+            stroke="#FFFDF9"
+            strokeWidth="4.2"
+            strokeLinecap="round"
+          />
+        </g>
+
         {/* Traditional Nanyang Green Rim Bands */}
         <path d="M49 71 L151 71" stroke="#1B4D2E" strokeWidth="4.8" strokeLinecap="round" />
         <path d="M51 79 L149 79" stroke="#1B4D2E" strokeWidth="1.8" strokeDasharray="5 4" />
+
+        {/* Delicate Green Nanyang Floral Porcelain Motif */}
+        <g opacity="0.72" fill="none" stroke="#1B4D2E" strokeWidth="1.45" strokeLinecap="round">
+          <circle cx="100" cy="115" r="4.5" fill="#1B4D2E" fillOpacity="0.22" />
+          <path d="M95 115 C87 108, 79 111, 74 117 C81 122, 89 122, 95 115 Z" />
+          <path d="M105 115 C113 108, 121 111, 126 117 C119 122, 111 122, 105 115 Z" />
+          <path d="M100 110 C97 103, 103 103, 100 110" />
+          <path d="M84 122 Q100 131 116 122" />
+          {/* Matching porcelain floral accents on saucer */}
+          <path d="M58 167 Q68 163 76 168" strokeWidth="1.3" />
+          <path d="M124 168 Q132 163 142 167" strokeWidth="1.3" />
+        </g>
 
         {/* Cup Outline */}
         <path
@@ -400,7 +435,7 @@ export function KopiCupSVG({
 
       {/* Dimensional Spec Sheet Readout (inspired by technical accessory drawings) */}
       {showSpecs ? (
-        <div className="mt-3 flex items-center justify-center gap-3 font-[family-name:var(--font-mono)] text-xs text-white/75">
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-2.5 font-[family-name:var(--font-mono)] text-xs text-white/75">
           <span>
             Brew <strong className="tabular-nums text-white">{layers.baseFillPct}%</strong>
           </span>
@@ -412,6 +447,18 @@ export function KopiCupSVG({
           <span className="text-white/25">·</span>
           <span>
             Water <strong className="tabular-nums text-[#FF4D3D]">{layers.waterFillPct}%</strong>
+          </span>
+          <span className="text-white/25">·</span>
+          <span>
+            <strong className="text-[#E8B968]">
+              {layers.sweetnessDots === 0
+                ? "Kosong"
+                : layers.sweetnessDots === 1
+                  ? "Siew Dai"
+                  : layers.sweetnessDots === 2
+                    ? "Normal"
+                    : "Gah Dai"}
+            </strong>
           </span>
         </div>
       ) : (

@@ -6,10 +6,15 @@ export type UncleDifficulty = "heartland_auntie" | "cbd_rush_uncle" | "tiong_bah
 export const DEFAULT_GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
 export function getGeminiClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || apiKey === "your_gemini_api_key_here" || apiKey === "PASTE_YOUR_GEMINI_API_KEY_HERE") {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (
+    !apiKey ||
+    apiKey.includes("YOUR_GEMINI_API_KEY") ||
+    apiKey.includes("OUR_GEMINI_API_KEY") ||
+    apiKey === "your_gemini_api_key_here"
+  ) {
     throw new Error(
-      "GEMINI_API_KEY is not configured. Add it to .env.local (or Cloud Run environment variables)."
+      "GEMINI_API_KEY is not configured yet. Open .env.local and paste a valid Gemini API key (or set GEMINI_API_KEY in Cloud Run), then refresh."
     );
   }
   return new GoogleGenAI({ apiKey });
