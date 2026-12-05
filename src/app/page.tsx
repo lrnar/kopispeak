@@ -26,6 +26,7 @@ import {
   type Temperature,
   type ValidatedKopiOrder,
 } from "@/lib/kopiGrammar";
+import { toSingaporePhoneticScript } from "@/lib/sgPronunciation";
 import type {
   AutocorrectSuggestion,
   UncleDifficulty,
@@ -326,13 +327,61 @@ function KopiLogoMark() {
   );
 }
 
-function speakSinglish(text: string, rate = 0.95) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
-  window.speechSynthesis.cancel();
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-SG";
-  utterance.rate = rate;
-  window.speechSynthesis.speak(utterance);
+let activeAudioEl: HTMLAudioElement | null = null;
+const clientTtsCache = new Map<string, string>();
+
+async function speakSingaporeVoice(
+  text: string,
+  persona: "order" | "uncle" = "order",
+  onBusyChange?: (busy: boolean) => void
+) {
+  if (typeof window === "undefined") return;
+
+  if (activeAudioEl) {
+    activeAudioEl.pause();
+    activeAudioEl = null;
+  }
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+  }
+
+  const cacheKey = `${persona}::${text.trim().toLowerCase()}`;
+  const cachedSrc = clientTtsCache.get(cacheKey);
+  if (cachedSrc) {
+    const audio = new Audio(cachedSrc);
+    activeAudioEl = audio;
+    await audio.play().catch(() => {});
+    return;
+  }
+
+  onBusyChange?.(true);
+  try {
+    const res = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, persona }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.audioBase64) {
+      throw new Error(data.error || "TTS fallback");
+    }
+
+    const dataUrl = `data:${data.mimeType || "audio/wav"};base64,${data.audioBase64}`;
+    clientTtsCache.set(cacheKey, dataUrl);
+    const audio = new Audio(dataUrl);
+    activeAudioEl = audio;
+    await audio.play();
+  } catch {
+    // Graceful fallback: feed our Singapore phonetic respelling into en-SG Web Speech
+    if ("speechSynthesis" in window) {
+      const utterance = new SpeechSynthesisUtterance(toSingaporePhoneticScript(text));
+      utterance.lang = "en-SG";
+      utterance.rate = 0.94;
+      window.speechSynthesis.speak(utterance);
+    }
+  } finally {
+    onBusyChange?.(false);
+  }
 }
 
 export default function HomePage() {
@@ -365,8 +414,9 @@ export default function HomePage() {
   const [signboardPreviewUrl, setSignboardPreviewUrl] = useState<string | null>(null);
   const [uncleFeedback, setUncleFeedback] = useState<UncleFeedback | null>(null);
 
-  // Dictation into text bar + Raw Gemini Audio recording for Uncle
+  // Dictation into text bar + Raw Gemini Audio recording for Uncle + Singapore TTS state
   const [isDictating, setIsDictating] = useState(false);
+  const [isSpeakingTts, setIsSpeakingTts] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
@@ -742,7 +792,7 @@ export default function HomePage() {
 
       setHasResult(true);
       if (data.uncleReply) {
-        speakSinglish(data.uncleReply, 1.02);
+        speakSingaporeVoice(data.uncleReply, "uncle", setIsSpeakingTts);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to send audio.");
@@ -1028,11 +1078,18 @@ export default function HomePage() {
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <button
                     type="button"
-                    onClick={() => speakSinglish(currentCallout.orderText, 0.9)}
-                    className="pressable inline-flex items-center gap-2 rounded-full bg-[#00C875] px-6 py-3 text-sm font-bold text-[#040806] shadow-lg shadow-[#00C875]/30"
+                    disabled={isSpeakingTts}
+                    onClick={() =>
+                      speakSingaporeVoice(currentCallout.orderText, "order", setIsSpeakingTts)
+                    }
+                    className="pressable inline-flex items-center gap-2 rounded-full bg-[#00C875] px-6 py-3 text-sm font-bold text-[#040806] shadow-lg shadow-[#00C875]/30 disabled:opacity-70"
                   >
-                    <Volume2 className="h-4 w-4" />
-                    <span>Listen</span>
+                    {isSpeakingTts ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Volume2 className="h-4 w-4" />
+                    )}
+                    <span>{isSpeakingTts ? "Speaking..." : "Listen"}</span>
                   </button>
 
                   <button
