@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+:root {
+  /* Modern Nanyang Kopitiam Palette */
+  --kaya-cream: #f8f4ec;
+  --kaya-surface: #fffdf9;
+  --kaya-subtle: #f2ebe0;
+  --porcelain-green: #1b4d2e;
+  --porcelain-green-bright: #24683e;
+  --kopi-brown: #2f1b10;
+  --kopi-muted: #6e5544;
+  --signboard-red: #c83e2b;
+  --condensed-gold: #e8b968;
+  --hairline: rgba(47, 27, 16, 0.11);
+
+  /* Ariakit 3-Step Concentric Nested Corner Math:
+     Inner Radius = Outer Radius - Padding */
+  --r-outer: 24px;
+  --p-outer: 16px;
+  --r-mid: 14px;   /* optically balanced between 24-16=8 and 16 */
+  --p-mid: 8px;
+  --r-inner: 10px; /* tight concentric fit inside mid containers */
+
+  /* Emil Kowalski Motion Curves */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+body {
+  background-color: var(--kaya-cream);
+  color: var(--kopi-brown);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(27, 77, 46, 0.06), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 95% 5%, rgba(232, 185, 104, 0.14), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 50% 100%, rgba(200, 62, 43, 0.05), transparent 60%);
+  min-height: 100vh;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Tabular numbers for dashboard metrics & scores */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle Peranakan / Kopitiam Heritage Top Bar */
+.kopitiam-tile-strip {
+  background-image: repeating-linear-gradient(
+    90deg,
+    #1b4d2e 0px,
+    #1b4d2e 24px,
+    #f8f4ec 24px,
+    #f8f4ec 27px,
+    #c83e2b 27px,
+    #c83e2b 39px,
+    #f8f4ec 39px,
+    #f8f4ec 42px,
+    #e8b968 42px,
+    #e8b968 54px,
+    #f8f4ec 54px,
+    #f8f4ec 57px
+  );
+}
+
+/* Professional Bento Surface — refined hairline + layered ambient shadow */
+.bento-card {
+  background: var(--kaya-surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-outer);
+  box-shadow:
+    0 1px 2px rgba(47, 27, 16, 0.04),
+    0 8px 24px -8px rgba(47, 27, 16, 0.07);
+  transition:
+    box-shadow 220ms var(--ease-out-expo),
+    border-color 220ms var(--ease-out-expo);
+}
+
+.bento-card:hover {
+  border-color: rgba(47, 27, 16, 0.17);
+}
+
+/* Nested Inner Panel (Concentric Radius) */
+.bento-inner {
+  border-radius: var(--r-mid);
+  background: var(--kaya-subtle);
+  border: 1px solid rgba(47, 27, 16, 0.07);
+}
+
+/* Tactile Micro-Interaction Press */
+.pressable {
+  transition:
+    transform 150ms var(--ease-out-expo),
+    background-color 160ms var(--ease-out-expo),
+    box-shadow 180ms var(--ease-out-expo),
+    border-color 160ms var(--ease-out-expo);
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+/* Subtle Blueprint Grid for Dimensional Cup Spec */
+.spec-grid {
+  background-image:
+    linear-gradient(to right, rgba(47, 27, 16, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(47, 27, 16, 0.045) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+/* Authentic Rubber Stamp Badges */
+.stamp-verified {
+  border: 1.5px solid #1b4d2e;
+  color: #1b4d2e;
+  background: rgba(27, 77, 46, 0.08);
+}
+
+.stamp-conflict {
+  border: 1.5px solid #c83e2b;
+  color: #c83e2b;
+  background: rgba(200, 62, 43, 0.09);
+}
+
+/* Smooth Entrance Animation */
+@keyframes panelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-panel-enter {
+  animation: panelEnter 260ms var(--ease-out-expo) both;
+}
+
+/* Steam animation for hot kopi */
+@keyframes kopiSteam {
+  0% {
+    transform: translateY(4px) scaleX(0.95);
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translateY(-14px) scaleX(1.06);
+    opacity: 0;
+  }
+}
+
+.animate-kopi-steam {
+  animation: kopiSteam 2.8s ease-in-out infinite;
+}
+
+.animate-kopi-steam-delay {
+  animation: kopiSteam 2.8s ease-in-out 1s infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.96);
+    opacity: 0.65;
+  }
+  75% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.22);
+    opacity: 0;
+  }
+}
+
+.animate-mic-ring {
+  animation: pulseRing 1.5s var(--ease-out-expo) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-kopi-steam,
+  .animate-kopi-steam-delay,
+  .animate-mic-ring,
+  .animate-panel-enter {
+    animation: none !important;
+  }
+  .pressable,
+  .bento-card {
+    transition: none !important;
+  }
+}
