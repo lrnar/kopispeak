@@ -167,6 +167,15 @@ button:disabled {
     0 6px 16px -4px rgba(0, 0, 0, 0.42);
 }
 
+/* Unified Silky Liquid-Glass Glide — identical fluid deceleration for ALL sliders & segmented tabs */
+.liquid-glide {
+  transition:
+    transform 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    left 480ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, left, width;
+}
+
 .liquid-pill:focus-within {
   border-color: rgba(0, 200, 117, 0.8);
   box-shadow:

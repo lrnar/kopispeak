@@ -966,13 +966,13 @@ export default function HomePage() {
                           <div className="relative flex h-11 items-center rounded-full border border-white/12 bg-black/25 px-3.5">
                             <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/15">
                               <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#00C875] to-[#FF4D3D] transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                                className="liquid-glide h-full rounded-full bg-gradient-to-r from-[#00C875] to-[#FF4D3D]"
                                 style={{ width: `${Math.max(8, spicePct)}%` }}
                               />
                             </div>
                             <div
                               aria-hidden="true"
-                              className="liquid-droplet pointer-events-none absolute top-1/2 h-7 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                              className="liquid-droplet liquid-glide pointer-events-none absolute top-1/2 h-7 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full"
                               style={{ left: `calc(22px + (100% - 44px) * ${spicePct / 100})` }}
                             />
                             <input
@@ -999,7 +999,7 @@ export default function HomePage() {
                         >
                           <div
                             aria-hidden="true"
-                            className="liquid-droplet pointer-events-none absolute top-1 bottom-1 left-1 rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            className="liquid-droplet liquid-glide pointer-events-none absolute top-1 bottom-1 left-1 rounded-full"
                             style={{
                               width: `calc(${100 / Math.min(3, activeFood.styleOptions.length)}% - 2.67px)`,
                               transform: `translateX(${foodStyleIdx * 100}%)`,
@@ -1027,7 +1027,7 @@ export default function HomePage() {
                         <div className="relative grid grid-cols-2 rounded-full border border-white/12 bg-black/25 p-1">
                           <div
                             aria-hidden="true"
-                            className="liquid-droplet pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            className="liquid-droplet liquid-glide pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full"
                             style={{ transform: `translateX(${foodExtraPortion ? 100 : 0}%)` }}
                           />
                           <button
@@ -1053,7 +1053,7 @@ export default function HomePage() {
                         <div className="relative grid grid-cols-2 rounded-full border border-white/12 bg-black/25 p-1">
                           <div
                             aria-hidden="true"
-                            className="liquid-droplet pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            className="liquid-droplet liquid-glide pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full"
                             style={{
                               transform: `translateX(${activeFood.serving === "dabao" ? 100 : 0}%)`,
                             }}
@@ -1100,13 +1100,13 @@ export default function HomePage() {
                         <div className="relative flex h-11 items-center rounded-full border border-white/12 bg-black/25 px-3.5">
                           <div className="relative h-1.5 w-full overflow-hidden rounded-full bg-white/15">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#00C875] to-[#FF4D3D] transition-[width] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                              className="liquid-glide h-full rounded-full bg-gradient-to-r from-[#00C875] to-[#FF4D3D]"
                               style={{ width: `${Math.max(8, sweetPct)}%` }}
                             />
                           </div>
                           <div
                             aria-hidden="true"
-                            className="liquid-droplet pointer-events-none absolute top-1/2 h-7 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full transition-[left] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            className="liquid-droplet liquid-glide pointer-events-none absolute top-1/2 h-7 w-11 -translate-x-1/2 -translate-y-1/2 rounded-full"
                             style={{ left: `calc(22px + (100% - 44px) * ${sweetPct / 100})` }}
                           />
                           <input
@@ -1129,7 +1129,7 @@ export default function HomePage() {
                       <div className="relative grid grid-cols-3 rounded-full border border-white/12 bg-black/25 p-1">
                         <div
                           aria-hidden="true"
-                          className="liquid-droplet pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(33.333%-2.67px)] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                          className="liquid-droplet liquid-glide pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(33.333%-2.67px)] rounded-full"
                           style={{ transform: `translateX(${milkIdx * 100}%)` }}
                         />
                         {MILK_OPTIONS.map((opt) => (
@@ -1153,7 +1153,7 @@ export default function HomePage() {
                         <div className="relative grid grid-cols-2 rounded-full border border-white/12 bg-black/25 p-1">
                           <div
                             aria-hidden="true"
-                            className="liquid-droplet pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            className="liquid-droplet liquid-glide pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full"
                             style={{ transform: `translateX(${kopiServingIdx * 100}%)` }}
                           />
                           {SERVING_OPTIONS.map((opt) => (
@@ -1177,7 +1177,7 @@ export default function HomePage() {
                         <div className="relative grid grid-cols-2 rounded-full border border-white/12 bg-black/25 p-1">
                           <div
                             aria-hidden="true"
-                            className="liquid-droplet pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+                            className="liquid-droplet liquid-glide pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full"
                             style={{ transform: `translateX(${kopiTempIdx * 100}%)` }}
                           />
                           {TEMP_OPTIONS.map((opt) => (
