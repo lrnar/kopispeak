@@ -1,14 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  decodeCafeTextWithGemini,
-  decodeSignboardWithGemini,
+  decodeUniversalImageWithGemini,
+  decodeUniversalSingaporeOrder,
   DEFAULT_GEMINI_MODEL,
 } from "@/lib/gemini";
 import {
   parseAndValidateKopiString,
   validateKopiSpec,
-  type ValidatedKopiOrder,
 } from "@/lib/kopiGrammar";
+
+const FALLBACK_KOPI = {
+  base: "kopi" as const,
+  milk: "evaporated" as const,
+  sweetness: "siew_dai" as const,
+  strength: "normal" as const,
+  temperature: "peng" as const,
+  serving: "dabao" as const,
+};
 
 export async function POST(request: NextRequest) {
   try {
@@ -19,56 +27,72 @@ export async function POST(request: NextRequest) {
       imageMimeType?: string;
     };
 
-    // Flow 1B: Kopitiam Signboard Vision Decode
+    // Flow B: Universal Hawker Signboard OR Food Photo Vision
     if (imageBase64 && imageMimeType) {
-      const visionResult = await decodeSignboardWithGemini(imageBase64, imageMimeType);
-      const validatedItems = visionResult.items.map((item) => ({
-        menuName: item.menuName,
-        price: item.price || "",
-        shortNote: item.shortNote,
-        validated: validateKopiSpec(item.spec),
-      }));
+      const visionResult = await decodeUniversalImageWithGemini(imageBase64, imageMimeType);
+      const items = visionResult.items.map((item) => {
+        if (item.itemKind === "kopi_drink") {
+          return {
+            menuName: item.menuName,
+            price: item.price || "",
+            itemKind: "kopi_drink" as const,
+            validated: validateKopiSpec(item.kopiSpec || FALLBACK_KOPI),
+          };
+        }
+        return {
+          menuName: item.menuName,
+          price: item.price || "",
+          itemKind: "hawker_food" as const,
+          foodSpec: item.foodSpec,
+        };
+      });
 
       return NextResponse.json({
         mode: "signboard",
         model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
         stallName: visionResult.stallName,
-        signboardSummary: visionResult.signboardSummary,
-        items: validatedItems,
+        items,
       });
     }
 
-    // Flow 1A: Plain Café Text Decode
+    // Flow A: Universal Text / Dictation Identification (ANY Singaporean food or drink)
     if (!text || !text.trim()) {
       return NextResponse.json(
-        { error: "Please enter a drink order or upload a signboard photo." },
+        { error: "Please enter any Singaporean food or drink." },
         { status: 400 }
       );
     }
 
     const trimmed = text.trim();
+    const aiResult = await decodeUniversalSingaporeOrder(trimmed);
 
-    // Check if the user directly typed a contradictory kopitiam order (e.g. "Kopi O C")
-    const directCheck = parseAndValidateKopiString(trimmed);
+    if (aiResult.itemKind === "kopi_drink") {
+      const directCheck = parseAndValidateKopiString(trimmed);
+      const validated = validateKopiSpec(aiResult.kopiSpec || FALLBACK_KOPI);
+      return NextResponse.json({
+        mode: "text",
+        model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+        itemKind: "kopi_drink",
+        correctedFrom: aiResult.correctedFrom || "",
+        matchedDishTitle: aiResult.matchedDishTitle,
+        validated,
+        inputConflicts: directCheck.conflicts,
+      });
+    }
 
-    const geminiResult = await decodeCafeTextWithGemini(trimmed);
-    const validated: ValidatedKopiOrder = validateKopiSpec(geminiResult.spec);
-
-    // If the user's raw input had an explicit kopitiam conflict, surface it alongside the fixed order
-    const inputConflicts = directCheck.conflicts;
-
+    // Universal Singaporean Food / Specialty Item
     return NextResponse.json({
       mode: "text",
       model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
-      originalInput: trimmed,
-      cafeBridgeNote: geminiResult.cafeBridgeNote,
-      uncleGreeting: geminiResult.uncleGreeting,
-      validated,
-      inputConflicts,
+      itemKind: "hawker_food",
+      correctedFrom: aiResult.correctedFrom || "",
+      matchedDishTitle: aiResult.matchedDishTitle,
+      foodSpec: aiResult.foodSpec,
+      inputConflicts: [],
     });
   } catch (error) {
     console.error("[/api/decode] error:", error);
-    const message = error instanceof Error ? error.message : "Failed to decode order.";
+    const message = error instanceof Error ? error.message : "Failed to identify food or drink.";
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }

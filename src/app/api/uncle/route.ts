@@ -54,12 +54,11 @@ export async function POST(request: NextRequest) {
 
     if (!audioBase64 && !simulatedSpeech) {
       return NextResponse.json(
-        { error: "No audio recording received. Hold the mic button and speak your order!" },
+        { error: "No audio recording received. Tap the mic and speak your order!" },
         { status: 400 }
       );
     }
 
-    // 1. Send raw audio directly to Gemini Audio for multimodal understanding
     const aiEval = await evaluateUncleAudioWithGemini({
       audioBase64,
       mimeType,
@@ -68,29 +67,51 @@ export async function POST(request: NextRequest) {
       targetOrder,
     });
 
-    // 2. Deterministic cross-check against kopiGrammar.ts
-    const grammarCheck = parseAndValidateKopiString(aiEval.heardTranscript);
+    if (aiEval.itemKind === "kopi_drink") {
+      const grammarCheck = parseAndValidateKopiString(aiEval.heardTranscript);
+      const hasConflict = !grammarCheck.isValid || Boolean(aiEval.detectedConflictNote);
+      const phrasingScore = hasConflict
+        ? Math.min(aiEval.phrasingScore, 40)
+        : aiEval.phrasingScore;
+      const overallScore = Math.round(
+        (aiEval.clarityScore + phrasingScore + aiEval.confidenceScore) / 3
+      );
+      const primaryConflict = grammarCheck.conflicts[0] || null;
 
-    // Guarantee deterministic enforcement if kopiGrammar catches an impossible combo
-    const hasConflict = !grammarCheck.isValid;
-    const phrasingScore = hasConflict
-      ? Math.min(aiEval.phrasingScore, 40)
+      return NextResponse.json({
+        model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
+        usedRawAudio: Boolean(audioBase64),
+        itemKind: "kopi_drink",
+        heardTranscript: aiEval.heardTranscript,
+        scores: {
+          clarity: aiEval.clarityScore,
+          phrasing: phrasingScore,
+          confidence: aiEval.confidenceScore,
+          overall: overallScore,
+        },
+        isValid: !hasConflict,
+        conflictNote: primaryConflict?.uncleQuip || aiEval.detectedConflictNote || "",
+        uncleReply:
+          hasConflict && primaryConflict && !aiEval.detectedConflictNote
+            ? primaryConflict.uncleQuip
+            : aiEval.uncleReply,
+        grammarCheck,
+      });
+    }
+
+    // Universal Singaporean Hawker Food spoken order
+    const hasFoodConflict = Boolean(aiEval.detectedConflictNote);
+    const phrasingScore = hasFoodConflict
+      ? Math.min(aiEval.phrasingScore, 42)
       : aiEval.phrasingScore;
     const overallScore = Math.round(
       (aiEval.clarityScore + phrasingScore + aiEval.confidenceScore) / 3
     );
 
-    const primaryConflict = grammarCheck.conflicts[0] || null;
-    const finalMood = hasConflict ? "shocked" : aiEval.mood;
-    const finalUncleReply =
-      hasConflict && primaryConflict && !aiEval.detectedConflictNote
-        ? primaryConflict.uncleQuip
-        : aiEval.uncleReply;
-
     return NextResponse.json({
       model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
       usedRawAudio: Boolean(audioBase64),
-      difficulty,
+      itemKind: "hawker_food",
       heardTranscript: aiEval.heardTranscript,
       scores: {
         clarity: aiEval.clarityScore,
@@ -98,14 +119,10 @@ export async function POST(request: NextRequest) {
         confidence: aiEval.confidenceScore,
         overall: overallScore,
       },
-      hesitationDetected: aiEval.hesitationDetected,
-      mood: finalMood,
-      uncleReply: finalUncleReply,
-      actionableTip:
-        hasConflict && primaryConflict?.suggestedFix
-          ? `Try ordering "${primaryConflict.suggestedFix}" instead! ${aiEval.actionableTip}`
-          : aiEval.actionableTip,
-      grammarCheck,
+      isValid: !hasFoodConflict,
+      conflictNote: aiEval.detectedConflictNote || "",
+      uncleReply: aiEval.uncleReply,
+      foodSpec: aiEval.foodSpec,
     });
   } catch (error) {
     console.error("[/api/uncle] error:", error);

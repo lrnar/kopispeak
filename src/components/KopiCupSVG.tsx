@@ -400,30 +400,22 @@ export function KopiCupSVG({
 
       {/* Dimensional Spec Sheet Readout (inspired by technical accessory drawings) */}
       {showSpecs ? (
-        <div className="mt-3 grid w-full grid-cols-3 gap-1.5 text-center font-[family-name:var(--font-mono)]">
-          <div className="rounded-[10px] border border-[#2F1B10]/10 bg-[#FFFDF9] px-2 py-1.5">
-            <div className="text-[9px] font-bold tracking-wider text-[#6E5544] uppercase">Brew</div>
-            <div className="tabular-nums text-xs font-extrabold text-[#2F1B10]">
-              {layers.baseFillPct}%
-            </div>
-          </div>
-          <div className="rounded-[10px] border border-[#2F1B10]/10 bg-[#FFFDF9] px-2 py-1.5">
-            <div className="text-[9px] font-bold tracking-wider text-[#6E5544] uppercase">
-              {layers.milkType === "none" ? "Milk" : layers.milkType === "evaporated" ? "Evap (C)" : "Cond."}
-            </div>
-            <div className="tabular-nums text-xs font-extrabold text-[#1B4D2E]">
-              {layers.milkFillPct}%
-            </div>
-          </div>
-          <div className="rounded-[10px] border border-[#2F1B10]/10 bg-[#FFFDF9] px-2 py-1.5">
-            <div className="text-[9px] font-bold tracking-wider text-[#6E5544] uppercase">Water</div>
-            <div className="tabular-nums text-xs font-extrabold text-[#6E5544]">
-              {layers.waterFillPct}%
-            </div>
-          </div>
+        <div className="mt-3 flex items-center justify-center gap-3 font-[family-name:var(--font-mono)] text-xs text-white/75">
+          <span>
+            Brew <strong className="tabular-nums text-white">{layers.baseFillPct}%</strong>
+          </span>
+          <span className="text-white/25">·</span>
+          <span>
+            {layers.milkType === "none" ? "Milk" : layers.milkType === "evaporated" ? "Evap" : "Cond"}{" "}
+            <strong className="tabular-nums text-[#00C875]">{layers.milkFillPct}%</strong>
+          </span>
+          <span className="text-white/25">·</span>
+          <span>
+            Water <strong className="tabular-nums text-[#FF4D3D]">{layers.waterFillPct}%</strong>
+          </span>
         </div>
       ) : (
-        <span className="mt-1.5 rounded-full border border-[#2F1B10]/12 bg-[#FFFDF9] px-2.5 py-0.5 text-[11px] font-semibold text-[#6E5544]">
+        <span className="mt-2 text-xs font-medium text-white/70">
           {layers.summaryLabel}
         </span>
       )}

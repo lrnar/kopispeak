@@ -34,12 +34,10 @@ interface UncleResult {
 
 interface UncleRoleplayProps {
   targetOrder: ValidatedKopiOrder;
-  onScoreRecorded?: (overallScore: number) => void;
 }
 
 const DIFFICULTIES: Array<{
   id: UncleDifficulty;
-  emoji: string;
   name: string;
   subtitle: string;
   queueText: string;
@@ -47,7 +45,6 @@ const DIFFICULTIES: Array<{
 }> = [
   {
     id: "heartland_auntie",
-    emoji: "☀️",
     name: "Heartland Auntie",
     subtitle: "Patient & warm",
     queueText: "Quiet morning at Toa Payoh",
@@ -55,7 +52,6 @@ const DIFFICULTIES: Array<{
   },
   {
     id: "cbd_rush_uncle",
-    emoji: "💼",
     name: "CBD Rush Uncle",
     subtitle: "Peak-hour speed",
     queueText: "5 office workers behind you!",
@@ -63,7 +59,6 @@ const DIFFICULTIES: Array<{
   },
   {
     id: "tiong_bahru_veteran",
-    emoji: "🔥",
     name: "Tiong Bahru Veteran",
     subtitle: "40-year kopi master",
     queueText: "Old-school stall, sharp ears",
@@ -81,7 +76,7 @@ function speakSinglish(text: string) {
   window.speechSynthesis.speak(utterance);
 }
 
-export function UncleRoleplay({ targetOrder, onScoreRecorded }: UncleRoleplayProps) {
+export function UncleRoleplay({ targetOrder }: UncleRoleplayProps) {
   const [difficulty, setDifficulty] = useState<UncleDifficulty>("cbd_rush_uncle");
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
@@ -107,9 +102,7 @@ export function UncleRoleplay({ targetOrder, onScoreRecorded }: UncleRoleplayPro
   async function startRecording() {
     setError(null);
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      setError(
-        "Microphone access requires HTTPS (or localhost). You can also try the quick test scripts below!"
-      );
+      setError("Microphone access requires HTTPS (or localhost).");
       return;
     }
 
@@ -176,21 +169,13 @@ export function UncleRoleplay({ targetOrder, onScoreRecorded }: UncleRoleplayPro
       formData.append("difficulty", difficulty);
       formData.append("targetOrder", targetOrder.canonicalOrder);
 
-      const res = await fetch("/api/uncle", {
-        method: "POST",
-        body: formData,
-      });
+      const res = await fetch("/api/uncle", { method: "POST", body: formData });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Uncle could not process your audio.");
-      }
+      if (!res.ok) throw new Error(data.error || "Uncle could not process your audio.");
       setResult(data);
-      onScoreRecorded?.(data.scores.overall);
-      if (data.uncleReply) {
-        speakSinglish(data.uncleReply);
-      }
+      if (data.uncleReply) speakSinglish(data.uncleReply);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send audio to Uncle.");
+      setError(err instanceof Error ? err.message : "Failed to send audio.");
     } finally {
       setLoading(false);
     }
@@ -210,14 +195,9 @@ export function UncleRoleplay({ targetOrder, onScoreRecorded }: UncleRoleplayPro
         }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Uncle evaluation failed.");
-      }
+      if (!res.ok) throw new Error(data.error || "Uncle evaluation failed.");
       setResult(data);
-      onScoreRecorded?.(data.scores.overall);
-      if (data.uncleReply) {
-        speakSinglish(data.uncleReply);
-      }
+      if (data.uncleReply) speakSinglish(data.uncleReply);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to reach Uncle.");
     } finally {
@@ -225,29 +205,9 @@ export function UncleRoleplay({ targetOrder, onScoreRecorded }: UncleRoleplayPro
     }
   }
 
-  const moodFace = !result
-    ? activePersona.emoji
-    : result.mood === "happy"
-      ? "😄"
-      : result.mood === "shocked"
-        ? "😱"
-        : result.mood === "impatient"
-          ? "😤"
-          : "😏";
-
-  const moodLabel = !result
-    ? "Ready at counter"
-    : result.mood === "happy"
-      ? "Uncle Approves!"
-      : result.mood === "shocked"
-        ? "Conflict Caught!"
-        : result.mood === "impatient"
-          ? "Queue Moving Slow"
-          : "Almost There Lah";
-
   return (
     <div className="space-y-4">
-      {/* Difficulty Selector Strip */}
+      {/* Complementary Difficulty Selector */}
       <div className="grid grid-cols-3 gap-2.5">
         {DIFFICULTIES.map((d) => {
           const selected = d.id === difficulty;
@@ -259,255 +219,200 @@ export function UncleRoleplay({ targetOrder, onScoreRecorded }: UncleRoleplayPro
                 setDifficulty(d.id);
                 setResult(null);
               }}
-              className={`pressable rounded-[16px] border p-3 text-left ${
+              className={`pressable rounded-[18px] border p-3.5 text-left backdrop-blur-2xl ${
                 selected
-                  ? "border-[#1B4D2E] bg-[#1B4D2E] text-[#FFFDF9] shadow-sm"
-                  : "border-[#2F1B10]/12 bg-[#FFFDF9] text-[#2F1B10] hover:border-[#2F1B10]/25"
+                  ? "border-[#FF4D3D] bg-[#FF4D3D]/25 text-white shadow-lg shadow-[#FF4D3D]/20"
+                  : "border-white/15 bg-white/[0.06] text-white/80 hover:border-white/30"
               }`}
             >
-              <div className="text-lg leading-none">{d.emoji}</div>
-              <div className="mt-1.5 text-xs font-extrabold leading-tight">{d.name}</div>
-              <div
-                className={`mt-0.5 text-[11px] font-medium ${
-                  selected ? "text-[#E8B968]" : "text-[#6E5544]"
-                }`}
-              >
-                {d.subtitle}
-              </div>
+              <div className="text-xs font-bold leading-tight">{d.name}</div>
+              <div className="mt-1 text-[11px] text-white/65">{d.subtitle}</div>
             </button>
           );
         })}
       </div>
 
-      {/* Main Counter Stage Bento Card */}
-      <section className="bento-card p-5">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#2F1B10]/10 pb-3.5">
-          <div>
-            <span className="font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-wider text-[#C83E2B] uppercase">
-              Live Gemini Audio Roleplay
-            </span>
-            <p className="text-xs font-semibold text-[#6E5544]">{activePersona.queueText}</p>
-          </div>
-          <div className="rounded-[10px] border border-[#1B4D2E]/20 bg-[#1B4D2E]/8 px-3 py-1.5 text-right">
-            <div className="text-[9px] font-bold tracking-wider text-[#1B4D2E] uppercase">
-              Practice Target
-            </div>
-            <div className="font-[family-name:var(--font-mono)] text-xs font-extrabold text-[#2F1B10]">
-              {targetOrder.canonicalOrder}
-            </div>
+      {/* Main Liquid-Glass Counter Stage */}
+      <section className="liquid-glass rounded-[26px] p-6 sm:p-8">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-4">
+          <div className="text-xs font-semibold text-white/75">{activePersona.queueText}</div>
+          <div className="font-[family-name:var(--font-mono)] text-xs font-bold text-[#00C875]">
+            Target: {targetOrder.canonicalOrder}
           </div>
         </div>
 
-        {/* Uncle Avatar + Speech Bubble */}
-        <div className="flex items-start gap-3.5">
-          <div className="flex flex-col items-center">
-            <div
-              className={`flex h-14 w-14 items-center justify-center rounded-[14px] border text-2xl transition ${
-                result?.mood === "shocked"
-                  ? "border-[#C83E2B]/40 bg-[#C83E2B]/12"
-                  : result?.mood === "happy"
-                    ? "border-[#1B4D2E]/40 bg-[#1B4D2E]/12"
-                    : "border-[#2F1B10]/12 bg-[#E8B968]/25"
-              }`}
-            >
-              {moodFace}
-            </div>
-            <span className="mt-1.5 text-center text-[10px] font-bold text-[#6E5544]">
-              {moodLabel}
-            </span>
-          </div>
+        {/* Uncle Speech */}
+        <p className="font-[family-name:var(--font-display)] text-2xl font-bold leading-snug text-white sm:text-3xl">
+          &ldquo;{result ? result.uncleReply : activePersona.greeting}&rdquo;
+        </p>
 
-          <div className="bento-inner flex-1 p-4">
-            <p className="font-[family-name:var(--font-display)] text-base font-bold leading-snug text-[#2F1B10] sm:text-lg">
-              &ldquo;{result ? result.uncleReply : activePersona.greeting}&rdquo;
-            </p>
-            <div className="mt-2.5 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => speakSinglish(result ? result.uncleReply : activePersona.greeting)}
-                className="pressable inline-flex items-center gap-1.5 rounded-[8px] border border-[#2F1B10]/12 bg-[#FFFDF9] px-2.5 py-1 text-[11px] font-bold text-[#2F1B10] hover:bg-[#FAF6EE]"
-              >
-                <Volume2 className="h-3.5 w-3.5 text-[#1B4D2E]" />
-                Replay Voice
-              </button>
-              {result && (
-                <span className="font-[family-name:var(--font-mono)] text-[10px] font-semibold text-[#6E5544]">
-                  {result.usedRawAudio ? "🎙️ RAW GEMINI AUDIO" : "⚡ QUICK TEST"}
-                </span>
-              )}
-            </div>
-          </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => speakSinglish(result ? result.uncleReply : activePersona.greeting)}
+            className="pressable inline-flex items-center gap-1.5 rounded-full border border-[#00C875]/45 bg-[#00C875]/15 px-3 py-1 text-xs font-bold text-[#00C875] hover:bg-[#00C875] hover:text-[#040806]"
+          >
+            <Volume2 className="h-3.5 w-3.5" />
+            Replay Voice
+          </button>
+          {result && (
+            <span className="font-[family-name:var(--font-mono)] text-[11px] font-semibold text-white/70">
+              {result.usedRawAudio ? "RAW GEMINI AUDIO" : "QUICK TEST"}
+            </span>
+          )}
         </div>
 
-        {/* Primary Mic Recorder Control */}
-        <div className="mt-6 flex flex-col items-center">
+        {/* Complementary Vermilion Mic Orb + Live Waveform */}
+        <div className="mt-8 flex flex-col items-center">
           <div className="relative">
             {isRecording && (
-              <span className="animate-mic-ring absolute inset-0 rounded-full bg-[#C83E2B]/35" />
+              <span className="animate-mic-ring absolute inset-0 rounded-full bg-[#FF4D3D]/55" />
             )}
             <button
               type="button"
               disabled={loading}
               onClick={isRecording ? stopRecording : startRecording}
-              className={`pressable relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full font-extrabold text-[#FFFDF9] shadow-md disabled:opacity-60 ${
-                isRecording ? "bg-[#2F1B10]" : "bg-[#C83E2B] hover:bg-[#b53524]"
+              className={`pressable relative z-10 flex h-24 w-24 flex-col items-center justify-center rounded-full font-bold text-white shadow-2xl disabled:opacity-60 ${
+                isRecording
+                  ? "border-2 border-[#00C875] bg-black/60"
+                  : "bg-[#FF4D3D] shadow-[#FF4D3D]/45 hover:bg-[#ff6254]"
               }`}
             >
               {loading ? (
                 <Loader2 className="h-7 w-7 animate-spin" />
               ) : isRecording ? (
                 <>
-                  <Square className="h-6 w-6 fill-current text-[#E8B968]" />
-                  <span className="tabular-nums mt-1 font-[family-name:var(--font-mono)] text-xs">
+                  <Square className="h-6 w-6 fill-current text-[#00C875]" />
+                  <span className="tabular-nums mt-1 font-[family-name:var(--font-mono)] text-xs text-[#00C875]">
                     0:0{recordSeconds}
                   </span>
                 </>
               ) : (
                 <>
                   <Mic className="h-7 w-7" />
-                  <span className="mt-0.5 text-[11px] tracking-wider uppercase">Speak</span>
+                  <span className="mt-0.5 text-[10px] tracking-widest uppercase">Speak</span>
                 </>
               )}
             </button>
           </div>
 
-          <p className="mt-3 text-center text-xs font-semibold text-[#2F1B10]">
+          <p className="mt-3.5 text-center text-xs font-medium text-white/80">
             {loading
               ? "Uncle is listening via Gemini Audio..."
               : isRecording
-                ? "Recording live audio — tap again to send to Uncle"
+                ? "Recording live audio — tap again to send"
                 : `Tap mic & say: "${targetOrder.canonicalOrder}"`}
           </p>
 
-          {/* Discreet Quick Demo Script Buttons */}
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-2 border-t border-[#2F1B10]/10 pt-3.5">
-            <span className="text-[10px] font-bold tracking-wider text-[#6E5544] uppercase">
-              Quick Demo Test:
-            </span>
+          {isRecording && (
+            <div className="mt-3 flex h-6 items-center justify-center gap-1.5" aria-hidden="true">
+              <span className="animate-wave-1 h-5 w-1 origin-center rounded-full bg-[#FF4D3D]" />
+              <span className="animate-wave-2 h-6 w-1 origin-center rounded-full bg-[#00C875]" />
+              <span className="animate-wave-3 h-4 w-1 origin-center rounded-full bg-[#FF4D3D]" />
+              <span className="animate-wave-4 h-6 w-1 origin-center rounded-full bg-[#00C875]" />
+              <span className="animate-wave-2 h-5 w-1 origin-center rounded-full bg-[#FF4D3D]" />
+            </div>
+          )}
+
+          {/* Quick Demo Fallbacks */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 border-t border-white/10 pt-4">
             <button
               type="button"
               disabled={loading || isRecording}
               onClick={() => submitQuickSimulation("Uh... Kopi O with milk?")}
-              className="pressable rounded-[8px] border border-[#C83E2B]/30 bg-[#C83E2B]/8 px-2.5 py-1 text-[11px] font-bold text-[#C83E2B] hover:bg-[#C83E2B]/15"
+              className="pressable rounded-full border border-[#FF4D3D]/50 bg-[#FF4D3D]/15 px-3 py-1 text-xs font-bold text-[#FF4D3D] hover:bg-[#FF4D3D] hover:text-white"
             >
-              Conflict: &ldquo;Kopi O with milk?&rdquo;
+              Test Conflict (&ldquo;Kopi O with milk?&rdquo;)
             </button>
             <button
               type="button"
               disabled={loading || isRecording}
               onClick={() => submitQuickSimulation(targetOrder.canonicalOrder)}
-              className="pressable rounded-[8px] border border-[#1B4D2E]/30 bg-[#1B4D2E]/8 px-2.5 py-1 text-[11px] font-bold text-[#1B4D2E] hover:bg-[#1B4D2E]/15"
+              className="pressable rounded-full border border-[#00C875]/50 bg-[#00C875]/15 px-3 py-1 text-xs font-bold text-[#00C875] hover:bg-[#00C875] hover:text-[#040806]"
             >
-              Clean: &ldquo;{targetOrder.canonicalOrder}&rdquo;
+              Test Clean Order
             </button>
           </div>
         </div>
 
         {error && (
-          <div className="mt-4 flex items-start gap-2 rounded-[12px] border border-[#C83E2B]/40 bg-[#C83E2B]/8 p-3 text-xs font-semibold text-[#C83E2B]">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
+          <p className="mt-4 text-center text-xs font-semibold text-[#FF4D3D]">{error}</p>
         )}
       </section>
 
-      {/* Live Evaluation Scorecard Bento Card */}
+      {/* Live Scorecard */}
       {result && (
-        <section className="bento-card animate-panel-enter p-5">
+        <section className="liquid-glass animate-panel-enter rounded-[26px] p-6 sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <span className="font-[family-name:var(--font-mono)] text-[10px] font-bold tracking-wider text-[#1B4D2E] uppercase">
-                Uncle&apos;s Audio Scorecard
-              </span>
-              <h3 className="tabular-nums font-[family-name:var(--font-display)] text-2xl font-extrabold text-[#2F1B10]">
-                {result.scores.overall}% Kopitiam Ready
-              </h3>
-            </div>
+            <h3 className="tabular-nums font-[family-name:var(--font-display)] text-3xl font-extrabold text-white">
+              {result.scores.overall}% Kopitiam Ready
+            </h3>
             {result.grammarCheck.isValid ? (
-              <span className="stamp-verified inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 font-[family-name:var(--font-mono)] text-xs font-bold uppercase">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#00C875] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-bold text-[#040806] uppercase">
                 <CheckCircle2 className="h-3.5 w-3.5" />
-                Grammar Verified ✓
+                Grammar Verified
               </span>
             ) : (
-              <span className="stamp-conflict inline-flex items-center gap-1 rounded-[8px] px-2.5 py-1 font-[family-name:var(--font-mono)] text-xs font-bold uppercase">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FF4D3D] px-3 py-1 font-[family-name:var(--font-mono)] text-xs font-bold text-white uppercase">
                 <AlertTriangle className="h-3.5 w-3.5" />
                 {result.grammarCheck.conflicts[0]?.label || "Conflict Caught"}
               </span>
             )}
           </div>
 
-          {/* 3 Tabular Metric Bars */}
-          <div className="mt-4 grid grid-cols-3 gap-2.5">
+          <div className="mt-5 grid grid-cols-3 gap-4 border-t border-b border-white/10 py-4">
             {[
               { label: "Clarity", value: result.scores.clarity },
               { label: "Phrasing", value: result.scores.phrasing },
               { label: "Confidence", value: result.scores.confidence },
-            ].map((metric) => (
-              <div key={metric.label} className="bento-inner p-3">
+            ].map((m) => (
+              <div key={m.label}>
                 <div className="flex items-baseline justify-between">
-                  <span className="text-[11px] font-bold text-[#6E5544]">{metric.label}</span>
-                  <span className="tabular-nums font-[family-name:var(--font-mono)] text-sm font-extrabold text-[#2F1B10]">
-                    {metric.value}%
+                  <span className="text-xs text-white/70">{m.label}</span>
+                  <span className="tabular-nums font-[family-name:var(--font-mono)] text-sm font-bold text-white">
+                    {m.value}%
                   </span>
                 </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#2F1B10]/10">
+                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/15">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
-                      metric.value >= 80
-                        ? "bg-[#1B4D2E]"
-                        : metric.value >= 55
-                          ? "bg-[#E8B968]"
-                          : "bg-[#C83E2B]"
+                      m.value >= 70 ? "bg-[#00C875]" : "bg-[#FF4D3D]"
                     }`}
-                    style={{ width: `${Math.max(4, Math.min(100, metric.value))}%` }}
+                    style={{ width: `${Math.max(4, Math.min(100, m.value))}%` }}
                   />
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Transcript + Deterministic Cross-Check */}
-          <div className="mt-3.5 space-y-2.5">
-            <div className="bento-inner p-3.5">
-              <div className="flex items-center justify-between text-[10px] font-bold tracking-wider text-[#6E5544] uppercase">
-                <span>What Uncle Heard</span>
-                {result.hesitationDetected && (
-                  <span className="rounded-[6px] bg-[#E8B968]/35 px-1.5 py-0.5 text-[10px] text-[#2F1B10]">
-                    Hesitation Detected
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 font-[family-name:var(--font-mono)] text-sm font-bold text-[#2F1B10]">
+          <div className="mt-4 space-y-3 text-sm">
+            <div>
+              <span className="text-xs font-bold tracking-wider text-white/55 uppercase">
+                What Uncle Heard:{" "}
+              </span>
+              <span className="font-[family-name:var(--font-mono)] font-bold text-white">
                 &ldquo;{result.heardTranscript}&rdquo;
-              </p>
+              </span>
             </div>
 
             {!result.grammarCheck.isValid &&
-              result.grammarCheck.conflicts.map((conflict, idx) => (
-                <div
-                  key={`${conflict.code}-${idx}`}
-                  className="rounded-[12px] border border-[#C83E2B]/40 bg-[#C83E2B]/8 p-3.5 text-xs"
-                >
-                  <div className="font-extrabold text-[#C83E2B]">
-                    kopiGrammar.ts Caught: {conflict.label}
-                  </div>
-                  <p className="mt-0.5 font-medium text-[#2F1B10]">{conflict.message}</p>
+              result.grammarCheck.conflicts.map((c, i) => (
+                <div key={`${c.code}-${i}`} className="text-xs text-[#FF4D3D]">
+                  <strong>kopiGrammar.ts ({c.label}):</strong>{" "}
+                  <span className="text-white/90">{c.message}</span>
                 </div>
               ))}
 
-            <div className="flex items-start gap-2.5 rounded-[12px] border border-[#1B4D2E]/20 bg-[#1B4D2E]/8 p-3.5 text-xs text-[#2F1B10]">
-              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#1B4D2E]" />
-              <div>
-                <span className="font-extrabold text-[#1B4D2E]">1 Actionable Tip: </span>
-                <span className="font-medium">{result.actionableTip}</span>
-              </div>
+            <div className="flex items-start gap-2 text-xs text-white/85">
+              <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-[#00C875]" />
+              <span>{result.actionableTip}</span>
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => setResult(null)}
-            className="pressable mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#6E5544] hover:text-[#2F1B10]"
+            className="pressable mt-5 inline-flex items-center gap-1.5 text-xs font-bold text-white/70 hover:text-white"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Try another round
