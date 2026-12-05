@@ -6,6 +6,7 @@ import type { HawkerVessel } from "@/lib/gemini";
 interface HawkerFoodSVGProps {
   vessel: HawkerVessel;
   serving: "here" | "dabao";
+  takeawayLabel?: string;
   isHot: boolean;
   spiceIndex: number; // 0..3
   colors: {
@@ -19,6 +20,7 @@ interface HawkerFoodSVGProps {
 export function HawkerFoodSVG({
   vessel,
   serving,
+  takeawayLabel = "Dabao",
   isHot,
   spiceIndex,
   colors,
@@ -108,7 +110,7 @@ export function HawkerFoodSVG({
           <circle cx="105" cy="138" r="9" fill={sauce} stroke="#FFF" strokeWidth="1.5" />
         </svg>
         <span className="mt-1 text-xs font-medium text-white/70">
-          Hawker Wax Packet · Dabao
+          Hawker Packet · {takeawayLabel}
         </span>
       </div>
     );

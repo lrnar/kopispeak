@@ -68,43 +68,48 @@ interface SpeechRecognitionLike {
 }
 
 const MARQUEE_EXAMPLES = [
-  "Hainanese chicken rice, thigh meat, extra chili",
+  "Nasi lemak chicken wing, extra sambal, takeaway",
+  "Crispy roti prata with egg, flooded with curry",
+  "Hainanese chicken rice, thigh meat, less chili",
   "Iced oat latte, less sweet, takeaway",
-  "Char kway teow, no cockles, dabao",
-  "Crispy roti prata with egg and curry",
-  "Spicy coconut laksa, less spicy",
-  "Bak chor mee pok dry, extra vinegar",
-  "Kaya toast set with soft-boiled eggs",
-  "Ice kachang, less sweet",
+  "Char kway teow, no cockles, extra chili",
+  "Bak chor mee pok dry, less spicy",
+  "Chicken dum biryani, extra gravy, bungkus",
+  "Chendol, less sweet",
 ];
 
-// Instant 0ms client fuzzy index for Krillion-style live autocorrect popup (backed up by live Gemini AI for anything else!)
+// Instant 0ms client fuzzy index with culturally authentic Singapore localisation
 const INSTANT_SG_FOOD_INDEX: Array<{
   name: string;
   aliases: string[];
   sample: string;
   tag: string;
 }> = [
-  { name: "Hainanese Chicken Rice", aliases: ["chiken rice", "chicken rise", "ji fan", "bai ji fan", "roasted chicken rice"], sample: "Chicken Rice Drumstick, Jia La", tag: "Rice" },
-  { name: "Char Kway Teow", aliases: ["cha kuey teow", "char kuey tiao", "ckt", "fried flat noodles", "cockles noodles"], sample: "Char Kway Teow, Mai Hum", tag: "Noodles" },
-  { name: "Bak Chor Mee", aliases: ["bcm", "minced pork noodles", "mee pok tah", "bak cho mi"], sample: "Mee Pok Tah, Siew La", tag: "Noodles" },
-  { name: "Katong Laksa", aliases: ["laksa", "spicy coconut noodle", "laksa lemak"], sample: "Laksa, Jia Hum", tag: "Noodles" },
-  { name: "Roti Prata", aliases: ["pratta", "roti canai", "crispy flatbread", "prata egg", "prata kosong"], sample: "Prata Kosong + Prata Egg", tag: "Indian-Muslim" },
-  { name: "Nasi Lemak", aliases: ["coconut rice", "nasi lema", "sambal ikan bilis"], sample: "Nasi Lemak Chicken Wing, Jia La", tag: "Malay" },
-  { name: "Chai Tow Kway (Carrot Cake)", aliases: ["fried carrot cake", "radish cake", "chai tau kway", "black carrot cake"], sample: "Carrot Cake Black, Siew La", tag: "Hawker" },
-  { name: "Hokkien Prawn Mee", aliases: ["hokkien mee", "fried prawn noodles", "xia mian"], sample: "Hokkien Mee, Jia Sambal", tag: "Noodles" },
+  { name: "Nasi Lemak", aliases: ["coconut rice", "nasi lema", "sambal ikan bilis"], sample: "Nasi Lemak Ayam, Tambah Sambal", tag: "Malay" },
+  { name: "Roti Prata", aliases: ["pratta", "roti canai", "crispy flatbread", "prata egg", "prata kosong"], sample: "Prata Kosong + Egg, Kuah Banjir", tag: "Indian-Muslim" },
+  { name: "Hainanese Chicken Rice", aliases: ["chiken rice", "chicken rise", "ji fan", "bai ji fan", "roasted chicken rice"], sample: "Chicken Rice Drumstick, Shao La", tag: "Hainanese" },
+  { name: "Char Kway Teow", aliases: ["cha kuey teow", "char kuey tiao", "ckt", "fried flat noodles", "cockles noodles"], sample: "Char Kway Teow, Mai Hum, Gah Hiam", tag: "Hokkien / Teochew" },
+  { name: "Bak Chor Mee", aliases: ["bcm", "minced pork noodles", "mee pok tah", "bak cho mi"], sample: "Mee Pok Tah, Siew Hiam", tag: "Teochew" },
+  { name: "Katong Laksa", aliases: ["laksa", "spicy coconut noodle", "laksa lemak"], sample: "Laksa, Tambah Sambal", tag: "Peranakan" },
+  { name: "Nasi Briyani", aliases: ["biryani", "briyani", "chicken biryani", "mutton briyani"], sample: "Chicken Briyani, Kuah Lebih, Bungkus", tag: "Indian-Muslim" },
+  { name: "Mee Rebus", aliases: ["mi rebus", "malay gravy noodles"], sample: "Mee Rebus, Lebih Pedas", tag: "Malay" },
+  { name: "Mee Soto", aliases: ["soto ayam", "spicy chicken noodle soup"], sample: "Mee Soto, Tambah Begedil", tag: "Malay" },
+  { name: "Satay", aliases: ["sate", "grilled skewers", "peanut sauce skewers", "mutton satay"], sample: "Satay Ayam & Kambing + Ketupat", tag: "Malay" },
+  { name: "Thosai / Masala Dosa", aliases: ["thosai", "dosai", "dosa", "rava thosai"], sample: "Masala Thosai, Extra Chutney", tag: "South Indian" },
+  { name: "Murtabak", aliases: ["mutton murtabak", "stuffed prata"], sample: "Mutton Murtabak, Kuah Kari", tag: "Indian-Muslim" },
+  { name: "Chai Tow Kway (Carrot Cake)", aliases: ["fried carrot cake", "radish cake", "chai tau kway", "black carrot cake"], sample: "Chai Tow Kway Black, Siew Hiam", tag: "Teochew" },
+  { name: "Hokkien Prawn Mee", aliases: ["hokkien mee", "fried prawn noodles", "xia mian"], sample: "Hokkien Mee, Gah Sambal", tag: "Hokkien" },
   { name: "Kaya Toast & Soft-Boiled Eggs", aliases: ["kaya butter toast", "breakfast set", "half boiled eggs"], sample: "Kaya Toast Set + Kopi", tag: "Kopitiam" },
-  { name: "Orh Luak (Oyster Omelette)", aliases: ["oyster omelet", "orh lua", "oh luak"], sample: "Orh Luak, Crispy", tag: "Hawker" },
-  { name: "Satay", aliases: ["sate", "grilled skewers", "peanut sauce skewers", "mutton satay"], sample: "10 Chicken & Mutton Satay + Ketupat", tag: "Grill" },
-  { name: "Bak Kut Teh", aliases: ["pork rib soup", "peppery pork soup", "bkt"], sample: "Bak Kut Teh + You Tiao", tag: "Soup" },
-  { name: "Wanton Mee", aliases: ["wonton noodles", "char siew noodles", "wantan mee"], sample: "Wanton Mee Dry, Siew La", tag: "Noodles" },
-  { name: "Sliced Fish Soup", aliases: ["batang fish soup", "fish bee hoon", "milk fish soup"], sample: "Sliced Fish Bee Hoon Soup, Add Milk", tag: "Soup" },
-  { name: "Nasi Padang / Biryani", aliases: ["briyani", "chicken biryani", "mutton briyani", "rendang rice"], sample: "Chicken Dum Biryani", tag: "Rice" },
-  { name: "Rojak", aliases: ["fruit rojak", "indian rojak", "shrimp paste salad"], sample: "Rojak, Siew La, Extra You Tiao", tag: "Snack" },
-  { name: "Ice Kachang", aliases: ["ais kacang", "shaved ice red bean", "ice kachung"], sample: "Ice Kachang", tag: "Dessert" },
-  { name: "Chendol", aliases: ["cendol", "gula melaka shaved ice"], sample: "Chendol, Less Sweet", tag: "Dessert" },
-  { name: "Sugarcane Juice", aliases: ["gan zhe shui", "cane juice", "sugar cane lemon"], sample: "Sugarcane Juice with Lemon, Siew Bing", tag: "Drink" },
-  { name: "Bandung", aliases: ["rose milk drink", "sirap bandung"], sample: "Bandung Peng", tag: "Drink" },
+  { name: "Orh Luak (Oyster Omelette)", aliases: ["oyster omelet", "orh lua", "oh luak"], sample: "Orh Luak, Gah Hiam", tag: "Teochew" },
+  { name: "Bak Kut Teh", aliases: ["pork rib soup", "peppery pork soup", "bkt"], sample: "Bak Kut Teh + You Tiao", tag: "Teochew" },
+  { name: "Wanton Mee", aliases: ["wonton noodles", "char siew noodles", "wantan mee"], sample: "Wanton Mee Dry, Siew Hiam", tag: "Cantonese" },
+  { name: "Sliced Fish Soup", aliases: ["batang fish soup", "fish bee hoon", "milk fish soup"], sample: "Sliced Fish Bee Hoon Soup", tag: "Teochew" },
+  { name: "Rojak", aliases: ["fruit rojak", "indian rojak", "shrimp paste salad"], sample: "Rojak, Kurang Pedas", tag: "Local" },
+  { name: "Ice Kachang", aliases: ["ais kacang", "shaved ice red bean", "ice kachung"], sample: "Ice Kachang, Kurang Manis", tag: "Dessert" },
+  { name: "Chendol", aliases: ["cendol", "gula melaka shaved ice"], sample: "Chendol, Kurang Manis", tag: "Peranakan / Malay" },
+  { name: "Sugarcane Juice", aliases: ["gan zhe shui", "cane juice", "sugar cane lemon"], sample: "Sugarcane Lemon, Siew Bing", tag: "Drink" },
+  { name: "Bandung", aliases: ["rose milk drink", "sirap bandung"], sample: "Air Bandung Kurang Manis", tag: "Malay Drink" },
+  { name: "Teh Halia", aliases: ["ginger milk tea", "teh tarik halia"], sample: "Teh Halia Kurang Manis", tag: "Indian-Muslim" },
   { name: "Kopi C Siew Dai Peng", aliases: ["iced latte", "iced oat latte", "kopi see", "evaporated milk coffee"], sample: "Kopi C Siew Dai Peng, Dabao", tag: "Kopitiam" },
   { name: "Kopi O Kosong", aliases: ["americano", "long black", "black coffee no sugar"], sample: "Kopi O Kosong", tag: "Kopitiam" },
   { name: "Teh Peng", aliases: ["iced milk tea", "teh bing", "pulled milk tea"], sample: "Teh Siew Dai Peng", tag: "Kopitiam" },
@@ -162,13 +167,6 @@ const SWEETNESS_STEPS: Array<{ id: Sweetness; label: string }> = [
   { id: "gah_dai", label: "Gah Dai" },
 ];
 
-const SPICE_STEPS = [
-  { label: "No Chili", token: "Bu Yao La", phonetic: "boo yow lah" },
-  { label: "Siew La", token: "Siew La", phonetic: "syew lah" },
-  { label: "Normal", token: "", phonetic: "" },
-  { label: "Jia La", token: "Jia La", phonetic: "jyah lah" },
-];
-
 const MILK_OPTIONS: Array<{ id: MilkStyle; label: string }> = [
   { id: "condensed", label: "Condensed" },
   { id: "evaporated", label: "Evap (C)" },
@@ -196,6 +194,64 @@ const INITIAL_ORDER: ValidatedKopiOrder = validateKopiSpec({
 
 const APPLE_ENTER = { duration: 0.34, ease: [0.22, 1, 0.36, 1] as const };
 
+function getFallbackSpiceSteps(cultureTag = "") {
+  const c = cultureTag.toLowerCase();
+  if (c.includes("malay") || c.includes("peranakan")) {
+    return [
+      { label: "Tak Nak Sambal", orderToken: "Tak Nak Sambal", phoneticToken: "tahk nahk sahm-bahl" },
+      { label: "Kurang Pedas", orderToken: "Kurang Pedas", phoneticToken: "koo-rahng puh-dahs" },
+      { label: "Biasa", orderToken: "", phoneticToken: "" },
+      { label: "Tambah Sambal", orderToken: "Tambah Sambal", phoneticToken: "tahm-bah sahm-bahl" },
+    ];
+  }
+  if (c.includes("indian") || c.includes("mamak")) {
+    return [
+      { label: "Tak Nak Pedas", orderToken: "Tak Nak Pedas", phoneticToken: "tahk nahk puh-dahs" },
+      { label: "Kurang Pedas", orderToken: "Kurang Pedas", phoneticToken: "koo-rahng puh-dahs" },
+      { label: "Normal", orderToken: "", phoneticToken: "" },
+      { label: "Kuah Banjir", orderToken: "Kuah Banjir", phoneticToken: "kwah bahn-jeer" },
+    ];
+  }
+  if (c.includes("hokkien") || c.includes("teochew")) {
+    return [
+      { label: "Mai Hiam", orderToken: "Mai Hiam", phoneticToken: "mai hyahm" },
+      { label: "Siew Hiam", orderToken: "Siew Hiam", phoneticToken: "syew hyahm" },
+      { label: "Normal", orderToken: "", phoneticToken: "" },
+      { label: "Gah Hiam", orderToken: "Gah Hiam", phoneticToken: "gah hyahm" },
+    ];
+  }
+  return [
+    { label: "Bu Yao La", orderToken: "Bu Yao La", phoneticToken: "boo yow lah" },
+    { label: "Shao La", orderToken: "Shao La", phoneticToken: "shao lah" },
+    { label: "Normal", orderToken: "", phoneticToken: "" },
+    { label: "Jia La", orderToken: "Jia La", phoneticToken: "jyah lah" },
+  ];
+}
+
+function getResolvedSpiceSteps(food: UniversalHawkerFoodSpec) {
+  if (Array.isArray(food.spiceSteps) && food.spiceSteps.length === 4) {
+    return food.spiceSteps;
+  }
+  return getFallbackSpiceSteps(food.cultureTag);
+}
+
+function getResolvedTakeaway(food: UniversalHawkerFoodSpec): {
+  token: string;
+  phonetic: string;
+} {
+  if (food.takeawayToken) {
+    return {
+      token: food.takeawayToken,
+      phonetic: food.takeawayPhonetic || food.takeawayToken.toLowerCase(),
+    };
+  }
+  const c = (food.cultureTag || "").toLowerCase();
+  if (c.includes("malay") || c.includes("indian") || c.includes("mamak")) {
+    return { token: "Bungkus", phonetic: "boong-koos" };
+  }
+  return { token: "Dabao", phonetic: "dah-bow" };
+}
+
 function buildHawkerFoodCallout(
   food: UniversalHawkerFoodSpec,
   spiceIdx: number,
@@ -212,24 +268,26 @@ function buildHawkerFoodCallout(
   }
 
   if (food.supportsSpice) {
-    const sp = SPICE_STEPS[spiceIdx];
-    if (sp && sp.token) {
-      parts.push(sp.token);
-      phonetics.push(sp.phonetic);
+    const steps = getResolvedSpiceSteps(food);
+    const sp = steps[spiceIdx];
+    if (sp && sp.orderToken) {
+      parts.push(sp.orderToken);
+      if (sp.phoneticToken) phonetics.push(sp.phoneticToken);
     }
   }
 
   if (extraPortion && food.extraPortionToken) {
     parts.push(food.extraPortionToken);
-    phonetics.push(food.extraPortionToken.toLowerCase());
+    phonetics.push(food.extraPortionPhonetic || food.extraPortionToken.toLowerCase());
   }
 
-  let orderText = parts.join(" ");
-  let phoneticText = phonetics.filter(Boolean).join(" ");
+  let orderText = parts.join(", ");
+  let phoneticText = phonetics.filter(Boolean).join(", ");
 
   if (food.serving === "dabao") {
-    orderText += ", Dabao";
-    phoneticText += ", dah-bow";
+    const tk = getResolvedTakeaway(food);
+    orderText += `, ${tk.token}`;
+    phoneticText += `, ${tk.phonetic}`;
   }
 
   return { orderText, phoneticText };
@@ -683,7 +741,9 @@ export default function HomePage() {
     SWEETNESS_STEPS.findIndex((s) => s.id === activeKopi.spec.sweetness)
   );
   const sweetPct = (sweetIdx / (SWEETNESS_STEPS.length - 1)) * 100;
-  const spicePct = (foodSpiceIdx / (SPICE_STEPS.length - 1)) * 100;
+  const activeFoodSpiceSteps = activeFood ? getResolvedSpiceSteps(activeFood) : [];
+  const activeFoodTakeaway = activeFood ? getResolvedTakeaway(activeFood).token : "Dabao";
+  const spicePct = (foodSpiceIdx / 3) * 100;
   const milkIdx = Math.max(
     0,
     MILK_OPTIONS.findIndex((m) => m.id === activeKopi.spec.milk)
@@ -769,8 +829,13 @@ export default function HomePage() {
 
                 <div>
                   {itemKind === "hawker_food" && activeFood && (
-                    <div className="mb-1 text-xs font-bold tracking-wide text-white/65">
-                      {activeFood.dishName}
+                    <div className="mb-1 flex items-center gap-2 text-xs font-bold tracking-wide text-white/65">
+                      <span>{activeFood.dishName}</span>
+                      {activeFood.cultureTag && (
+                        <span className="rounded-full bg-[#00C875]/15 px-2 py-0.5 text-[10px] font-bold text-[#00C875]">
+                          {activeFood.cultureTag}
+                        </span>
+                      )}
                     </div>
                   )}
 
@@ -879,6 +944,7 @@ export default function HomePage() {
                     <HawkerFoodSVG
                       vessel={activeFood.vessel}
                       serving={activeFood.serving}
+                      takeawayLabel={activeFoodTakeaway}
                       isHot={activeFood.isHot}
                       spiceIndex={activeFood.supportsSpice ? foodSpiceIdx : 0}
                       colors={activeFood.colors}
@@ -886,13 +952,15 @@ export default function HomePage() {
                     />
 
                     <div className="w-full space-y-3.5">
-                      {/* Chili / Spice Slider (when dish supports spice) */}
+                      {/* Culturally Localised Spice / Sambal / Curry Slider */}
                       {activeFood.supportsSpice && (
                         <div>
                           <div className="mb-1.5 flex items-center justify-between px-1 text-xs font-bold">
-                            <span className="text-white/75">Chili / Spice</span>
+                            <span className="text-white/75">
+                              {activeFood.spiceSliderTitle || "Spice"}
+                            </span>
                             <span className="font-[family-name:var(--font-mono)] text-[#FF4D3D]">
-                              {SPICE_STEPS[foodSpiceIdx]?.label}
+                              {activeFoodSpiceSteps[foodSpiceIdx]?.label}
                             </span>
                           </div>
                           <div className="relative flex h-11 items-center rounded-full border border-white/12 bg-black/25 px-3.5">
@@ -910,9 +978,9 @@ export default function HomePage() {
                             <input
                               type="range"
                               min={0}
-                              max={SPICE_STEPS.length - 1}
+                              max={3}
                               step={1}
-                              aria-label="Chili level"
+                              aria-label={activeFood.spiceSliderTitle || "Spice"}
                               value={foodSpiceIdx}
                               onChange={(e) => setFoodSpiceIdx(Number(e.target.value))}
                               className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
@@ -1006,11 +1074,11 @@ export default function HomePage() {
                             onClick={() =>
                               setActiveFood((f) => (f ? { ...f, serving: "dabao" } : f))
                             }
-                            className={`relative z-10 rounded-full py-2 text-[11px] font-bold ${
+                            className={`relative z-10 truncate rounded-full px-1 py-2 text-[11px] font-bold ${
                               activeFood.serving === "dabao" ? "text-[#FF4D3D]" : "text-white/70"
                             }`}
                           >
-                            Dabao
+                            {activeFoodTakeaway}
                           </button>
                         </div>
                       </div>
